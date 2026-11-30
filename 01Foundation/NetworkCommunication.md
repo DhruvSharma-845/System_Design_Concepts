@@ -87,7 +87,7 @@ There are four layers of protocols and each layer builds upon the layer that is 
 
 - Asynchronous messaging
 	- Clients send their messages to intermediary messaging service.
-	- Client(producer) fires and forget, confident that the message service would make the message reach the destination(consumer).
+	- Client(producer) fires and forget, confident that the message service would make the message reach the destination(consumer). Client does not block waiting for reply.
 	- A message broker runs as a server, with producers and consumers connecting to it as clients.
 	- Consumer provides callback to broker which it invokes when a message is available.
 	- Brokers remove the message from queue when the acknowledgement from consumer is received.
@@ -99,6 +99,7 @@ There are four layers of protocols and each layer builds upon the layer that is 
 	    - Producer
 	    - Consumer
 	    - Message broker: manages queues
+ - To implement request response mechanism, the producer can send message with reply channel and correlation id. The consumer would send response in the reply channel.
 	- **Durability**:
 		- Some message brokers only keep messages in memory, while others (depending on configuration) write them to disk so that they are not lost in case of a broker crash.
 		- Some message brokers automatically delete a message when it has been successfully delivered to its consumers. If you add a new consumer to a messaging system, it typically starts receiving messages sent only after the time it was registered.
