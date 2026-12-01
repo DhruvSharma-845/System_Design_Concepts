@@ -133,15 +133,20 @@ Isolation level describe the degree to which transactions are isolated from othe
 	- _write_ operations with a timestamp lower than `max_read_timestamp`would conflict with a more recent read. However, _write_ operations with a timestamp lower than `max_write_timestamp` are allowed,
 	- Aborted transactions restart with a _new_ timestamp
 
+
 # Distributed Transactions
-Multi-leader or leaderless replication: Managing the operations that need to write to several shards.
+
+Managing(Implementing transactions for) the operations that need to write to several shards or data owned by multiple services.
+
 ## Atomicity 
 Changes have to be durably propagated to all of the nodes involved in the transaction or none of them.
 
 ## Atomic Commitment algorithms
 Atomic commitment doesn’t allow disagreements between the participants: a transaction _will not_ commit if even one of the participants votes against it. Either all commit or all abort
+
 ### Two-phase commit
 - Assumes the presence of leader that holds state, collects votes. It can be picked by [Leader Election Algorithm](./Consensus.md) or assigned manually.
+- In order for transaction to complete, all participants must be present, reducing overall system availability
 - Phase 1(Prepare)
 	- the decided value is distributed, and votes are collected
 	- The coordinator notifies cohorts about the new transaction
@@ -155,6 +160,7 @@ Atomic commitment doesn’t allow disagreements between the participants: a tran
 - The protocol contains two crucial “points of no return”: when a participant votes yes, it promises that it will definitely be able to commit later (although the coordinator may still choose to abort); and once the coordinator decides, that decision is irrevocable. Those promises ensure the atomicity of 2PC.
 - **Cohort failure**: If one of the cohort fails, the coordinator stops the transaction. If the node fails in phase 2, it has to learn the actual outcome of the vote before it can server clients. The coordinator shares the decision with the failed participants.
 - **Coordinator failure**: If the coordinator fails in the second phase and does not share the decision, the participant can ask the peers about the decision. If the coordinator fails just after the first phase, all participants are blocked. The participants can do nothing but wait
+
 ### Three-phase commit
 
 - Prevents undecided blocked state on coordinator failure.  
@@ -168,6 +174,18 @@ Atomic commitment doesn’t allow disagreements between the participants: a tran
 - **Coordinator failure**: In case of Network partition, some nodes successfully move to the prepared state, and now can proceed with commit after the timeout. Some can’t communicate with the coordinator, and will abort after the timeout
 - 3PC assumes a network with bounded delay and nodes with bounded response times; in most practical systems with unbounded network delay and process pauses; 3PC cannot guarantee atomicity.
 
+### Saga
+
+It is a message driven sequence of local transactions.
+- They lack isolation feature of ACID. Application has to handle it.
+- Saga Coordination
+    - Choreography
+        - Participants exchange event without central control
+    - Orchestration
+        - A centralized entity governs which participants perform which operations.
+
+
+
 ## Isolation
 - Serial transaction execution on sharded databases
 - Serializable Snapshot isolation can have serializability checkers in distributed settings as well.
@@ -176,14 +194,17 @@ Atomic commitment doesn’t allow disagreements between the participants: a tran
 ## Database-internal Distributed Transactions
 NewSQL: All the participating nodes are part of the same database running the same software.
 - Use 2PC to ensure atomicity: Replicate the coordinator and failover using consensus.
+
 ## Transactions spanning heterogenous technologies
 The participants are two or more technologies.
-- Use XA transactions
+- Use XA transactions(internally uses 2PC)
 - it is very sensitive to faults in the coordinator and the application code driving the transaction
+
 ### Exactly once semantics
 Atomically committing multiple operations, one of which contains message processing.
 The operations must be revertible(for eg, sending email is irrevertible).
 - An operation takes effect exactly once, even if a crash occurs while it is being processed and the processing needs to be retried.
 For a special case where the transaction contains write in database and message processing, the overhead of distributed transaction is not required.
 - Recording the message ID in the database makes the message processing _idempotent_, so that message processing can be safely retried without duplicating its side effects. Idempotency is described [here](./FaultTolerance.md)
+- Transactional Outbox pattern can be utilized where database write and message Id writing can be done in a transaction. The outbox table can be used as a queue which is either being polled by a consumer or the commit logs are polled by a consumer.
 - Used by Kafka Streams
