@@ -92,14 +92,14 @@ There are four layers of protocols and each layer builds upon the layer that is 
 	- Consumer provides callback to broker which it invokes when a message is available.
 	- Brokers remove the message from queue when the acknowledgement from consumer is received.
 	- **Asynchronous**:
-		- Producers don't have to wait. Messages are buffered in queue in case consumer is not available or the producer is sending messages at speed far greater than what consumer can handle.
+		- Message buffering: Producers don't have to wait. Messages are buffered in queue in case consumer is not available or the producer is sending messages at speed far greater than what consumer can handle.
 		- The delivery to consumers will happen at an undetermined future point in time.
 	- Primitives of messaging systems
 	    - Message Queue
 	    - Producer
 	    - Consumer
 	    - Message broker: manages queues
- - To implement request response mechanism, the producer can send message with reply channel and correlation id. The consumer would send response in the reply channel.
+  - To implement request response mechanism, the producer can send message with reply channel and correlation id. The consumer would send response in the reply channel.
 	- **Durability**:
 		- Some message brokers only keep messages in memory, while others (depending on configuration) write them to disk so that they are not lost in case of a broker crash.
 		- Some message brokers automatically delete a message when it has been successfully delivered to its consumers. If you add a new consumer to a messaging system, it typically starts receiving messages sent only after the time it was registered.
@@ -120,6 +120,7 @@ There are four layers of protocols and each layer builds upon the layer that is 
 		- Two sources for duplicate message processing
 			- producer retrying a message due to acknowledgement not received: Message brokers support duplicate detection using client-generated, unique _idempotency key_ values for each message.
 			- consumer fails to send acknowledgement to broker cause broker to resend: Maintaining a cache of idempotency keys.
+ - Exactly once is costly so at-least once delivery is provided by redelivering message in case of consumer or broker crash
 	- Poison messages
 		- The solution to poison message handling is to limit the number of times a message can be redelivered. When the redelivery limit is reached, the message is automatically moved to a queue where problematic requests are collected. This queue is traditionally and rather macabrely known as the _dead-letter queue_
 
