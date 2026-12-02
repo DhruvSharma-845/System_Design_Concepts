@@ -77,6 +77,13 @@ Functional decomposition needs to be done identify microservices from a monolith
     - Define a separate domain model for each subdomain 
 
 
+# Developing business logic tips
+- Complex Domain classes
+    - In monolith, domain model can be interconnected web of classes but in microservices, the object references have to be removed if the classes reside on different microservices.
+    - The references have to be replaced instead with foreign-key relationships.
+- Transactions
+    - Instead of relying on database transactions, we have to use distributed transactions or sagas.
+
 # Microservices Deployment
 
 - Continuous Deployment
