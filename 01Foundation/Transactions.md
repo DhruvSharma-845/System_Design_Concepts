@@ -187,6 +187,10 @@ It is a message driven sequence of local transactions. A saga must be defined fo
     - Orchestration
         - A centralized entity(orchestrator) governs which participants perform which operations and when 
         - Orchestartor must not contain any business logic
+- Handling lack of isolation
+    - The updates made by each local transaction of saga is immediately available to other sagas
+    - Semantic Lock
+    - Commutative updates
 
 
 
