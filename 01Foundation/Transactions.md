@@ -176,13 +176,17 @@ Atomic commitment doesn’t allow disagreements between the participants: a tran
 
 ### Saga
 
-It is a message driven sequence of local transactions.
+It is a message driven sequence of local transactions. A saga must be defined for each command that writes data to multiple services.
+- All steps(local transactions) of saga are coordinated using asynchronous messaging. When a service completes its local transaction, it publish a message which triggers the next step.
 - They lack isolation feature of ACID. Application has to handle it.
+- A saga must be rolled back using compensating transaction that executes the local transactions in reverse order.
 - Saga Coordination
     - Choreography
-        - Participants exchange event without central control
+        - Participants exchange event without central control. Sequencing of transactions is decided by participants.
+        - Difficult to understand the saga architecture
     - Orchestration
-        - A centralized entity governs which participants perform which operations.
+        - A centralized entity(orchestrator) governs which participants perform which operations and when 
+        - Orchestartor must not contain any business logic
 
 
 
