@@ -190,7 +190,10 @@ It is a message driven sequence of local transactions. A saga must be defined fo
 - Handling lack of isolation
     - The updates made by each local transaction of saga is immediately available to other sagas
     - Semantic Lock
+        - Add a lock on updated items or a flag to avoid dirty read or lost update.
     - Commutative updates
+        - Operations can be executed in any order
+    - Reread values
 
 
 
